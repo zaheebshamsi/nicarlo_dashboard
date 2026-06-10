@@ -1,1 +1,763 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Nicarlo Luxe — SEO + GEO Command Center</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;}
+:root{
+  --bg:#0F0F0F;--surf:#171717;--card:#1E1E1E;--bord:#2C2C2C;
+  --txt:#E8E8E8;--muted:#8A8FA8;--faint:#555;
+  --amber:#D4A85A;--amber-dim:#2A2115;
+  --purple:#9B6DFF;--purple-dim:#1E1530;
+  --green:#4CAF82;--green-dim:#0F2419;
+  --red:#E05252;--red-dim:#2A1010;
+  --blue:#5BA3F5;--blue-dim:#101E30;
+}
+html,body{background:var(--bg);color:var(--txt);font-family:system-ui,-apple-system,sans-serif;font-size:13px;min-height:100vh;}
+a{color:var(--amber);text-decoration:none;}
+input,button,select{font-family:inherit;}
 
+/* HEADER */
+.header{background:var(--surf);border-bottom:1px solid var(--bord);padding:10px 20px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:100;flex-wrap:wrap;gap:8px;}
+.logo{font-size:15px;font-weight:700;letter-spacing:-.02em;color:var(--txt);}
+.logo-sub{font-size:10px;color:var(--muted);font-family:monospace;margin-left:8px;}
+.hscores{display:flex;gap:16px;align-items:center;}
+.hscore-label{font-size:9px;color:var(--muted);font-family:monospace;text-transform:uppercase;letter-spacing:.05em;margin-bottom:1px;}
+.hscore-val{font-size:16px;font-weight:700;font-family:monospace;line-height:1;}
+.hscore-denom{font-size:9px;color:var(--faint);}
+.last-audit{font-size:10px;color:var(--faint);font-family:monospace;}
+
+/* TABS */
+.tab-bar{background:var(--surf);border-bottom:1px solid var(--bord);display:flex;padding:0 20px;overflow-x:auto;gap:2px;}
+.tab-btn{padding:10px 15px;font-size:11px;font-weight:400;color:var(--muted);border:none;border-bottom:2px solid transparent;cursor:pointer;background:none;white-space:nowrap;transition:color .15s,border-color .15s;letter-spacing:.02em;}
+.tab-btn.active{color:var(--amber);font-weight:600;border-bottom-color:var(--amber);}
+.tab-btn:hover:not(.active){color:var(--txt);}
+
+/* LAYOUT */
+.body{padding:20px;max-width:960px;margin:0 auto;}
+.panel{display:none;}.panel.active{display:block;}
+
+/* CARDS */
+.card{background:var(--card);border:1px solid var(--bord);border-radius:10px;padding:16px 18px;margin-bottom:14px;}
+.card-title{font-size:10px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;font-family:monospace;margin-bottom:12px;}
+.alert-card{border-radius:10px;padding:14px 16px;margin-bottom:14px;}
+.alert-amber{background:var(--amber-dim);border:1px solid #5a3e1a;}
+.alert-title{font-size:12px;font-weight:600;margin-bottom:4px;}
+.alert-body{font-size:11px;line-height:1.6;}
+
+/* STAT GRID */
+.stat-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-bottom:14px;}
+.stat-card{background:var(--card);border:1px solid var(--bord);border-radius:8px;padding:12px 14px;}
+.stat-card.c-amber{border-left:3px solid var(--amber);}
+.stat-card.c-purple{border-left:3px solid var(--purple);}
+.stat-card.c-blue{border-left:3px solid var(--blue);}
+.stat-card.c-gray{border-left:3px solid var(--faint);}
+.stat-card.c-green{border-left:3px solid var(--green);}
+.stat-label{font-size:9px;color:var(--muted);font-family:monospace;text-transform:uppercase;letter-spacing:.04em;margin-bottom:5px;}
+.stat-val{font-size:28px;font-weight:700;font-family:monospace;line-height:1.1;}
+.stat-sub{font-size:10px;color:var(--faint);margin-top:3px;}
+.delta{font-size:11px;font-family:monospace;margin-top:4px;}
+
+/* BADGES */
+.badge{display:inline-block;font-size:10px;font-weight:600;padding:2px 7px;border-radius:4px;font-family:monospace;letter-spacing:.02em;white-space:nowrap;}
+.b-red{background:var(--red-dim);color:var(--red);}
+.b-amber{background:var(--amber-dim);color:var(--amber);}
+.b-green{background:var(--green-dim);color:var(--green);}
+.b-purple{background:var(--purple-dim);color:var(--purple);}
+.b-blue{background:var(--blue-dim);color:var(--blue);}
+.b-gray{background:#252525;color:var(--muted);}
+
+/* ROWS */
+.row{display:flex;justify-content:space-between;align-items:center;padding:9px 0;border-bottom:1px solid #ffffff07;gap:12px;flex-wrap:wrap;}
+.row:last-child{border-bottom:none;}
+.row-label{font-size:12px;color:var(--txt);}
+.row-right{display:flex;gap:8px;align-items:center;flex-wrap:wrap;}
+.row-note{font-size:11px;color:var(--muted);}
+
+/* BUTTONS */
+.btn-add{background:var(--amber-dim);color:var(--amber);border:1px solid var(--amber);border-radius:6px;padding:7px 14px;font-size:11px;font-family:monospace;cursor:pointer;transition:opacity .15s;}
+.btn-add:hover{opacity:.8;}
+.btn-copy{background:var(--amber-dim);color:var(--amber);border:1px solid var(--amber);border-radius:5px;padding:3px 10px;font-size:10px;font-family:monospace;cursor:pointer;transition:all .15s;}
+.btn-copy:hover{opacity:.8;}
+.btn-copy.copied{background:var(--green-dim);color:var(--green);border-color:var(--green);}
+.btn-save{width:100%;background:var(--amber);color:#000;border:none;border-radius:7px;padding:10px;font-weight:700;font-size:13px;cursor:pointer;margin-top:14px;transition:opacity .15s;}
+.btn-save:hover{opacity:.85;}
+.btn-cancel{background:none;color:var(--muted);border:none;font-size:11px;cursor:pointer;margin-top:8px;width:100%;padding:6px;}
+
+/* TABLE */
+.table-wrap{overflow-x:auto;}
+table{width:100%;border-collapse:collapse;font-size:11px;}
+th{text-align:left;font-size:9px;color:var(--muted);font-family:monospace;padding:7px 9px;border-bottom:1px solid var(--bord);text-transform:uppercase;letter-spacing:.04em;white-space:nowrap;}
+td{padding:8px 9px;border-bottom:1px solid #ffffff06;vertical-align:top;line-height:1.5;}
+tr:last-child td{border-bottom:none;}
+tr:nth-child(even){background:#ffffff03;}
+.mono{font-family:monospace;}
+.txt-muted{color:var(--muted);}
+.txt-red{color:var(--red);}
+.txt-green{color:var(--green);}
+.txt-amber{color:var(--amber);}
+.txt-blue{color:var(--blue);}
+
+/* CODE */
+.code-block{background:#090909;border:1px solid var(--bord);border-radius:7px;padding:12px 14px;font-family:'Courier New',monospace;font-size:10.5px;color:#b8c4d4;white-space:pre-wrap;overflow-x:auto;line-height:1.65;max-height:200px;overflow-y:auto;}
+.where-box{background:var(--blue-dim);border-left:2px solid var(--blue);border-radius:0 6px 6px 0;padding:7px 10px;font-size:10px;color:var(--blue);font-family:monospace;line-height:1.6;margin-bottom:8px;}
+
+/* FIX CARD */
+.fix-card{background:var(--card);border:1px solid var(--bord);border-radius:10px;padding:14px 16px;margin-bottom:12px;transition:opacity .2s;}
+.fix-card.done-card{opacity:.55;}
+.fix-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;flex-wrap:wrap;gap:8px;}
+.fix-title{font-size:13px;font-weight:600;color:var(--txt);}
+.fix-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap;}
+.check-label{display:flex;align-items:center;gap:5px;font-size:10px;color:var(--muted);font-family:monospace;cursor:pointer;}
+.check-label input{accent-color:var(--green);cursor:pointer;}
+
+/* CHART */
+#trendChart{width:100%;display:block;cursor:default;}
+.chart-legend{display:flex;gap:14px;margin-top:10px;flex-wrap:wrap;}
+.legend-item{display:flex;align-items:center;gap:5px;font-size:11px;font-family:monospace;}
+.legend-dot{width:10px;height:3px;border-radius:2px;display:inline-block;}
+
+/* PROGRESS */
+.progress-wrap{height:7px;background:var(--bord);border-radius:4px;overflow:hidden;margin-top:10px;}
+.progress-fill{height:100%;background:var(--amber);border-radius:4px;transition:width .5s ease;}
+
+/* MODAL */
+.modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.8);z-index:500;align-items:center;justify-content:center;padding:20px;}
+.modal-overlay.open{display:flex;}
+.modal-box{background:var(--surf);border:1px solid var(--bord);border-radius:14px;padding:22px;width:100%;max-width:360px;}
+.modal-title{font-size:15px;font-weight:700;margin-bottom:16px;color:var(--txt);}
+.field{margin-bottom:11px;}
+.field label{display:block;font-size:10px;color:var(--muted);font-family:monospace;text-transform:uppercase;letter-spacing:.04em;margin-bottom:4px;}
+.field input{width:100%;background:var(--card);border:1px solid var(--bord);border-radius:6px;color:var(--txt);padding:8px 10px;font-size:12px;font-family:monospace;outline:none;transition:border-color .15s;}
+.field input:focus{border-color:var(--amber);}
+
+/* NEXT STEPS */
+.step-row{display:flex;gap:11px;align-items:flex-start;padding:10px 0;border-bottom:1px solid #ffffff06;}
+.step-row:last-child{border-bottom:none;}
+.step-num{width:22px;height:22px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;font-family:monospace;flex-shrink:0;margin-top:1px;}
+.step-task{font-size:12px;color:var(--txt);}
+.step-meta{font-size:10px;color:var(--muted);margin-top:2px;}
+.step-time{color:var(--faint);}
+
+/* PLATFORM GRID */
+.platform-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;margin-bottom:14px;}
+.platform-card{background:var(--card);border:1px solid var(--bord);border-left:3px solid var(--red);border-radius:8px;padding:11px 13px;}
+.platform-name{font-size:12px;font-weight:600;margin-bottom:6px;display:flex;justify-content:space-between;align-items:center;}
+.platform-reason{font-size:10px;color:var(--muted);line-height:1.5;}
+
+/* AUDIT LOG */
+.log-row{display:flex;gap:14px;padding:9px 0;border-bottom:1px solid #ffffff06;align-items:flex-start;flex-wrap:wrap;}
+.log-date{font-family:monospace;font-size:10px;color:var(--muted);min-width:78px;padding-top:2px;flex-shrink:0;}
+.log-data{display:flex;gap:10px;flex-wrap:wrap;}
+.log-stat{font-size:11px;}
+
+@media(max-width:600px){
+  .stat-grid{grid-template-columns:1fr 1fr;}
+  .hscores{gap:10px;}
+  .body{padding:12px;}
+  .tab-btn{padding:9px 10px;font-size:10px;}
+}
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div>
+    <span class="logo">Nicarlo Luxe</span>
+    <span class="logo-sub">SEO + GEO command center</span>
+  </div>
+  <div class="hscores">
+    <div>
+      <div class="hscore-label">Google health</div>
+      <div class="hscore-val" style="color:var(--amber)" id="h-google">—</div>
+    </div>
+    <div>
+      <div class="hscore-label">AI-search</div>
+      <div class="hscore-val" style="color:var(--purple)" id="h-ai">—</div>
+    </div>
+    <div class="last-audit" id="h-date"></div>
+  </div>
+</div>
+
+<div class="tab-bar">
+  <button class="tab-btn active" onclick="switchTab(0)">Auditor</button>
+  <button class="tab-btn" onclick="switchTab(1)">AI-Search Spy</button>
+  <button class="tab-btn" onclick="switchTab(2)">Diagnoser</button>
+  <button class="tab-btn" onclick="switchTab(3)">Fixer</button>
+  <button class="tab-btn" onclick="switchTab(4)">Live Report</button>
+</div>
+
+<div class="body">
+
+<!-- ── AUDITOR ── -->
+<div class="panel active" id="panel-0">
+  <div class="stat-grid">
+    <div class="stat-card c-amber">
+      <div class="stat-label">Google health</div>
+      <div class="stat-val" style="color:var(--amber)" id="s-google">—<span style="font-size:14px;color:var(--faint)">/100</span></div>
+      <div class="delta" id="s-gdelta"></div>
+    </div>
+    <div class="stat-card c-purple">
+      <div class="stat-label">AI-search score</div>
+      <div class="stat-val" style="color:var(--purple)" id="s-ai">—<span style="font-size:14px;color:var(--faint)">/100</span></div>
+      <div class="delta" id="s-adelta"></div>
+    </div>
+    <div class="stat-card c-blue">
+      <div class="stat-label">Clicks (3mo)</div>
+      <div class="stat-val txt-blue" id="s-clicks">—</div>
+    </div>
+    <div class="stat-card c-gray">
+      <div class="stat-label">Indexed pages</div>
+      <div class="stat-val" style="color:var(--muted)" id="s-indexed">—<span style="font-size:14px;color:var(--faint)">/125</span></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Score trend over time</div>
+    <canvas id="trendChart" height="170"></canvas>
+    <div class="chart-legend">
+      <div class="legend-item" style="color:var(--amber)"><span class="legend-dot" style="background:var(--amber)"></span>Google health</div>
+      <div class="legend-item" style="color:var(--purple)"><span class="legend-dot" style="background:var(--purple)"></span>AI-search score</div>
+    </div>
+    <div style="display:flex;gap:10px;align-items:center;margin-top:12px;flex-wrap:wrap;">
+      <button class="btn-add" onclick="openModal()">+ log today's scores</button>
+      <span id="dp-count" style="font-size:10px;color:var(--faint);font-family:monospace;"></span>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Indexing health — from last audit</div>
+    <div class="row"><span class="row-label">404 errors</span><div class="row-right"><span class="row-note">301-redirect old product URLs</span><span class="badge b-red" style="font-size:14px;padding:3px 10px;">48</span></div></div>
+    <div class="row"><span class="row-label">noindex tags on pages</span><div class="row-right"><span class="row-note">Remove from product templates</span><span class="badge b-red" style="font-size:14px;padding:3px 10px;">15</span></div></div>
+    <div class="row"><span class="row-label">Crawled, not indexed</span><div class="row-right"><span class="row-note">Add copy to collection pages</span><span class="badge b-amber" style="font-size:14px;padding:3px 10px;">22</span></div></div>
+    <div class="row"><span class="row-label">Blocked by robots.txt</span><div class="row-right"><span class="row-note">Fix in Fixer tab</span><span class="badge b-amber" style="font-size:14px;padding:3px 10px;">2</span></div></div>
+    <div class="row"><span class="row-label">Currently indexed</span><div class="row-right"><span class="row-note">Target: 80+ pages</span><span class="badge b-green" style="font-size:14px;padding:3px 10px;" id="ix-count">30</span></div></div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Tools status</div>
+    <div class="row"><span class="row-label">Search Console</span><div class="row-right"><span class="row-note">Verified · data loaded</span><span class="badge b-green">connected</span></div></div>
+    <div class="row"><span class="row-label">Schema / JSON-LD</span><div class="row-right"><span class="row-note">No Product or FAQ schema detected</span><span class="badge b-red">missing</span></div></div>
+    <div class="row"><span class="row-label">robots.txt</span><div class="row-right"><span class="row-note">AI crawlers not allowed yet</span><span class="badge b-amber">partial</span></div></div>
+    <div class="row"><span class="row-label">llms.txt</span><div class="row-right"><span class="row-note">File does not exist yet</span><span class="badge b-red">missing</span></div></div>
+    <div class="row"><span class="row-label">HTTPS</span><div class="row-right"><span class="row-note">Active</span><span class="badge b-green">live</span></div></div>
+    <div class="row"><span class="row-label">Sitemap</span><div class="row-right"><span class="row-note">Present at /sitemap.xml</span><span class="badge b-green">live</span></div></div>
+  </div>
+</div>
+
+<!-- ── AI-SEARCH SPY ── -->
+<div class="panel" id="panel-1">
+  <div class="platform-grid">
+    <div class="platform-card"><div class="platform-name">ChatGPT<span class="badge b-red">not cited</span></div><div class="platform-reason">Zero external mentions — brand doesn't exist in training data or web browsing</div></div>
+    <div class="platform-card"><div class="platform-name">Perplexity<span class="badge b-red">not cited</span></div><div class="platform-reason">No keyword-ranked pages for live retrieval to find</div></div>
+    <div class="platform-card"><div class="platform-name">Gemini<span class="badge b-red">not cited</span></div><div class="platform-reason">Not in Google index for any category query</div></div>
+    <div class="platform-card"><div class="platform-name">AI Overviews<span class="badge b-red">not cited</span></div><div class="platform-reason">Only cites pages already in top 10 — you have none</div></div>
+    <div class="platform-card"><div class="platform-name">Bing Copilot<span class="badge b-red">not cited</span></div><div class="platform-reason">No on-page signals Bing can match to buying queries</div></div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">AI question gaps — sorted by volume</div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th style="min-width:200px">Question</th><th>Intent</th><th>Volume</th><th>Coverage</th><th>Create</th></tr></thead>
+        <tbody id="gaps-tbody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Who ranks in your place</div>
+    <div class="row"><span class="row-note">"Best leather loafers India"</span><div class="row-right"><span class="badge b-gray">Mochi</span><span class="badge b-gray">Pierre Cardin India</span><span class="badge b-gray">SeeandWear</span><span class="badge b-gray">Heels India</span></div></div>
+    <div class="row"><span class="row-note">"Best penny loafers office India"</span><div class="row-right"><span class="badge b-gray">Mochi</span><span class="badge b-gray">Walkaroo</span><span class="badge b-gray">The Dapper Man</span><span class="badge b-gray">Myntra</span></div></div>
+    <div class="row"><span class="row-note">"Best horsebit loafers men India"</span><div class="row-right"><span class="badge b-gray">Saalvi</span><span class="badge b-gray">Costoso Italiano</span><span class="badge b-gray">Pierre Cardin India</span></div></div>
+    <div class="row"><span class="row-note">"Nicarlo Luxe review / legit?"</span><div class="row-right"><span class="badge b-red">zero results — brand unknown to all AI</span></div></div>
+  </div>
+</div>
+
+<!-- ── DIAGNOSER ── -->
+<div class="panel" id="panel-2">
+  <div class="card">
+    <div class="card-title">Striking-distance keywords — real GSC data (SD = pos 8–20)</div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Query / Page</th><th>Position</th><th>Impr.</th><th>Clicks</th><th>CTR</th><th>Fix needed</th></tr></thead>
+        <tbody>
+          <tr><td class="mono txt-blue">/collections/penny_loafers</td><td><span class="txt-green mono" style="font-weight:700">1.6</span></td><td class="mono">153</td><td class="mono txt-red">2</td><td class="mono txt-red">1.31%</td><td class="txt-muted">Fix title+meta — should get 15–20% CTR</td></tr>
+          <tr><td class="mono txt-blue">/collections (all)</td><td><span class="txt-green mono" style="font-weight:700">1.7</span></td><td class="mono">342</td><td class="mono txt-red">1</td><td class="mono txt-red">0.29%</td><td class="txt-muted">Update title to target browsing intent</td></tr>
+          <tr><td class="mono txt-blue">/collections/horsebit_loafers</td><td><span class="txt-amber mono" style="font-weight:700">9.3</span> <span class="badge b-amber">SD</span></td><td class="mono">278</td><td class="mono txt-red">1</td><td class="mono txt-red">0.36%</td><td class="txt-muted">Fix snippet + add 400w copy</td></tr>
+          <tr><td class="mono">bourge shoes for men</td><td><span class="txt-amber mono" style="font-weight:700">8.9</span> <span class="badge b-amber">SD</span></td><td class="mono">20</td><td class="mono" style="color:var(--faint)">0</td><td class="mono" style="color:var(--faint)">0%</td><td class="txt-muted">Fix 404 → 301 redirect</td></tr>
+          <tr><td class="mono txt-blue">/products/bourge-shoes</td><td><span class="txt-amber mono" style="font-weight:700">6.6</span></td><td class="mono">229</td><td class="mono txt-red">1</td><td class="mono txt-red">0.44%</td><td class="txt-muted">Confirm 404 and redirect</td></tr>
+          <tr><td class="mono">horsebit loafers (query)</td><td><span class="txt-red mono" style="font-weight:700">42.4</span></td><td class="mono">52</td><td class="mono" style="color:var(--faint)">0</td><td class="mono" style="color:var(--faint)">0%</td><td class="txt-muted">Add 400w copy → page 1 in 4–6 weeks</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Dead pages — high impressions, near-zero CTR</div>
+    <div class="row">
+      <div><code style="font-size:10px;color:var(--blue);background:var(--blue-dim);padding:2px 6px;border-radius:3px;">/collections/penny_loafers</code><div style="font-size:10px;color:var(--muted);margin-top:4px;">Ranking #1–2 but 1.31% CTR. Expected: 15–20%. Blank snippet = invisible.</div></div>
+      <div class="row-right"><span class="badge b-blue">153 imp</span><span class="badge b-red">2 clicks</span></div>
+    </div>
+    <div class="row">
+      <div><code style="font-size:10px;color:var(--blue);background:var(--blue-dim);padding:2px 6px;border-radius:3px;">/collections/horsebit_loafers</code><div style="font-size:10px;color:var(--muted);margin-top:4px;">278 imp/mo at pos 9.3. Zero copy, zero meta. 0.36% CTR.</div></div>
+      <div class="row-right"><span class="badge b-blue">278 imp</span><span class="badge b-red">1 click</span></div>
+    </div>
+    <div class="row">
+      <div><code style="font-size:10px;color:var(--blue);background:var(--blue-dim);padding:2px 6px;border-radius:3px;">/collections (all)</code><div style="font-size:10px;color:var(--muted);margin-top:4px;">342 impressions, 1 click. Generic title.</div></div>
+      <div class="row-right"><span class="badge b-blue">342 imp</span><span class="badge b-red">1 click</span></div>
+    </div>
+    <div class="row">
+      <div><code style="font-size:10px;color:var(--blue);background:var(--blue-dim);padding:2px 6px;border-radius:3px;">/products/bourge-shoes</code><div style="font-size:10px;color:var(--muted);margin-top:4px;">229 impressions — likely a 404 confirmed in indexing audit.</div></div>
+      <div class="row-right"><span class="badge b-blue">229 imp</span><span class="badge b-red">1 click</span></div>
+    </div>
+  </div>
+</div>
+
+<!-- ── FIXER ── -->
+<div class="panel" id="panel-3">
+  <div class="alert-card alert-amber">
+    <div class="alert-title" style="color:var(--amber)">Deploy order: robots.txt → llms.txt → Org schema → Product schema → Horsebit titles → Penny titles → Homepage</div>
+    <div class="alert-body" style="color:#c49040">Titles + meta first (immediate CTR lift, days). Schema second (rich results in 2–4 weeks).</div>
+  </div>
+  <div id="fixer-list"></div>
+</div>
+
+<!-- ── LIVE REPORT ── -->
+<div class="panel" id="panel-4">
+  <div class="card">
+    <div class="card-title">Implementation progress</div>
+    <div style="display:flex;align-items:center;gap:16px;flex-wrap:wrap;">
+      <div style="font-size:38px;font-weight:700;color:var(--amber);font-family:monospace;" id="prog-pct">0%</div>
+      <div>
+        <div id="prog-label" style="font-size:13px;">0 of 7 fixes deployed</div>
+        <div style="font-size:11px;color:var(--muted);margin-top:3px;">Check off items in the Fixer tab as you complete them</div>
+      </div>
+    </div>
+    <div class="progress-wrap"><div class="progress-fill" id="prog-fill" style="width:0%"></div></div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Audit log</div>
+    <div id="audit-log"></div>
+    <div style="margin-top:12px;"><button class="btn-add" onclick="openModal()">+ log today's scores</button></div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Next steps by priority</div>
+    <div id="next-steps"></div>
+  </div>
+</div>
+
+</div><!-- /body -->
+
+<!-- MODAL -->
+<div class="modal-overlay" id="modal">
+  <div class="modal-box">
+    <div class="modal-title">Log today's scores</div>
+    <div class="field"><label>Date</label><input type="date" id="m-date"></div>
+    <div class="field"><label>Google health score (0–100)</label><input type="number" id="m-google" min="0" max="100" placeholder="e.g. 52"></div>
+    <div class="field"><label>AI-search score (0–100)</label><input type="number" id="m-ai" min="0" max="100" placeholder="e.g. 18"></div>
+    <div class="field"><label>Total clicks (from GSC)</label><input type="number" id="m-clicks" placeholder="e.g. 310"></div>
+    <div class="field"><label>Total impressions</label><input type="number" id="m-impr" placeholder="e.g. 3400"></div>
+    <div class="field"><label>Indexed pages</label><input type="number" id="m-idx" placeholder="e.g. 45"></div>
+    <button class="btn-save" onclick="saveEntry()">Save entry</button>
+    <button class="btn-cancel" onclick="closeModal()">Cancel</button>
+  </div>
+</div>
+
+<script>
+// ── DATA ──────────────────────────────────────────────────────────────
+const SEED_HISTORY = [{date:"2026-06-09",g:44,a:9,clicks:221,impr:2800,idx:30}];
+
+const AI_GAPS = [
+  {q:"Best men's leather loafers for office wear in India",intent:"commercial",vol:"High",cov:"none",action:"Buying guide blog"},
+  {q:"Loafers vs Oxford shoes — what's the difference?",intent:"informational",vol:"High",cov:"none",action:"Comparison blog post"},
+  {q:"What is a horsebit loafer? How to wear it?",intent:"informational",vol:"High",cov:"none",action:"FAQ on /collections/horsebit_loafers"},
+  {q:"Is top-grain leather good quality vs full-grain?",intent:"informational",vol:"High",cov:"none",action:"Blog post or product FAQ"},
+  {q:"Penny vs tassel vs horsebit — which type to get?",intent:"commercial",vol:"High",cov:"none",action:"Comparison page"},
+  {q:"Can I wear loafers to a wedding in India?",intent:"informational",vol:"Medium",cov:"none",action:"FAQ + blog post"},
+  {q:"How to care for / clean leather shoes",intent:"informational",vol:"Medium",cov:"thin",action:"Expand /pages/care-instructions"},
+  {q:"Are Nicarlo Luxe shoes genuine leather / legit?",intent:"commercial",vol:"Medium",cov:"none",action:"Trust FAQ on all product pages"},
+  {q:"Premium leather loafers under ₹5000 India",intent:"transactional",vol:"Medium",cov:"none",action:"Price-filtered collection tag"},
+  {q:"Best leather shoes for long office hours India",intent:"commercial",vol:"Medium",cov:"none",action:"Blog post — comfort angle"},
+  {q:"Shoes to wear with kurta / ethnic wear men",intent:"informational",vol:"Medium",cov:"none",action:"Blog post — seasonal traffic"},
+  {q:"How to know my shoe size in Indian sizing",intent:"informational",vol:"Medium",cov:"thin",action:"Expand /pages/size-fit-guide"},
+];
+
+const FIXES = [
+  {id:"f1",label:"robots.txt",where:"Admin → Themes → Edit Code → config/robots.txt.liquid → replace entire contents",
+code:`# robots.txt — nicarloluxe.com
+User-agent: Googlebot
+Allow: /
+User-agent: Bingbot
+Allow: /
+User-agent: GPTBot
+Allow: /
+User-agent: ChatGPT-User
+Allow: /
+User-agent: PerplexityBot
+Allow: /
+User-agent: ClaudeBot
+Allow: /
+User-agent: Google-Extended
+Allow: /
+User-agent: Applebot
+Allow: /
+User-agent: CCBot
+Allow: /
+User-agent: *
+Disallow: /admin
+Disallow: /cart
+Disallow: /orders
+Disallow: /checkouts
+Disallow: /account
+Disallow: /cgi-bin
+Allow: /
+Sitemap: https://www.nicarloluxe.com/sitemap.xml`},
+
+  {id:"f2",label:"llms.txt",where:"Admin → Themes → Edit Code → Assets folder → Add new file → name it exactly 'llms.txt' → paste",
+code:`# Nicarlo Luxe
+> Indian premium leather footwear brand. Handcrafted men's loafers and formal shoes in Italian top-grain leather. Operated by A4SZ Lifestyle Enterprises. Free shipping across India.
+
+## Products
+- Horsebit loafers — Italian top-grain leather, brass-bit detail, from ₹3,799
+- Penny loafers — classic strap-vamp, arch support, from ₹3,799
+- Tassel loafers — decorative tassel, semi-formal, from ₹3,699
+- Suede loafers — smart-casual, /collections/seude_loafers
+- Oxford shoes — closed-lace formal, /collections/oxford
+- Brogue shoes — wingtip styles, /collections/bourge
+
+## Key facts for accurate citation
+- Leather: Italian top-grain (not synthetic, not PU, not bonded)
+- Sole: Anti-skid TPR (thermoplastic rubber)
+- Insole: Enhanced arch support + premium cushioning
+- Sizes: UK/India 6–10
+- Price range: ₹3,699–₹5,499 (sale prices)
+- Shipping: Free on all prepaid and COD orders across India
+- Returns: 7-day money back guarantee
+- Legal entity: A4SZ Lifestyle Enterprises
+- Contact: support@nicarloluxe.com | +91 8433196401
+- Instagram: https://www.instagram.com/nicarloluxe/
+- Website: https://www.nicarloluxe.com`},
+
+  {id:"f3",label:"Organization JSON-LD schema",where:"Admin → Themes → Edit Code → layout/theme.liquid → paste just before </head> (no condition — fires on every page)",
+code:`<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "Organization",
+  "name": "Nicarlo Luxe",
+  "alternateName": "Nicarlo",
+  "description": "Indian premium leather footwear brand. Handcrafted men's loafers and formal shoes in Italian top-grain leather. Operated by A4SZ Lifestyle Enterprises.",
+  "url": "https://www.nicarloluxe.com",
+  "logo": "https://www.nicarloluxe.com/cdn/shop/files/Black_Background_Final_Logo.png?v=1762114526",
+  "legalName": "A4SZ Lifestyle Enterprises",
+  "foundingDate": "2025",
+  "address": { "@type": "PostalAddress", "addressCountry": "IN" },
+  "contactPoint": {
+    "@type": "ContactPoint",
+    "telephone": "+91-8433196401",
+    "contactType": "customer service",
+    "availableLanguage": ["English", "Hindi"],
+    "areaServed": "IN"
+  },
+  "sameAs": [
+    "https://www.instagram.com/nicarloluxe/",
+    "https://www.facebook.com/profile.php?id=61582224082988"
+  ]
+}
+<\/script>`},
+
+  {id:"f4",label:"Product JSON-LD schema",where:"Admin → Themes → Edit Code → sections/main-product.liquid → paste at very top of file",
+code:`{% if template == 'product' %}
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org/",
+  "@type": "Product",
+  "name": "{{ product.title | escape }}",
+  "description": "{{ product.description | strip_html | escape | truncate: 500 }}",
+  "image": ["{{ product.featured_image | img_url: '1200x' }}"],
+  "sku": "{{ product.selected_or_first_available_variant.sku | escape }}",
+  "brand": { "@type": "Brand", "name": "Nicarlo Luxe" },
+  "manufacturer": { "@type": "Organization", "name": "A4SZ Lifestyle Enterprises" },
+  "material": "Italian top-grain leather",
+  "offers": {
+    "@type": "Offer",
+    "url": "{{ shop.url }}{{ product.url }}",
+    "priceCurrency": "INR",
+    "price": "{{ product.selected_or_first_available_variant.price | divided_by: 100.0 }}",
+    "availability": "{% if product.available %}https://schema.org/InStock{% else %}https://schema.org/OutOfStock{% endif %}",
+    "itemCondition": "https://schema.org/NewCondition",
+    "hasMerchantReturnPolicy": {
+      "@type": "MerchantReturnPolicy",
+      "returnPolicyCategory": "https://schema.org/MerchantReturnFiniteReturnWindow",
+      "merchantReturnDays": 7
+    },
+    "shippingDetails": {
+      "@type": "OfferShippingDetails",
+      "shippingRate": { "@type": "MonetaryAmount", "value": "0", "currency": "INR" },
+      "shippingDestination": { "@type": "DefinedRegion", "addressCountry": "IN" }
+    },
+    "seller": { "@type": "Organization", "name": "Nicarlo Luxe", "url": "https://www.nicarloluxe.com" }
+  }
+}
+<\/script>
+{% endif %}`},
+
+  {id:"f5",label:"Horsebit loafers — title + meta",where:"Admin → Products → Collections → Horsebit Loafers → scroll to bottom → Search engine listing → Edit",
+code:`TITLE TAG (62 chars):
+Horsebit Loafers for Men — Italian Leather | Nicarlo Luxe
+
+META DESCRIPTION (155 chars):
+Shop handcrafted men's horsebit loafers in Italian top-grain leather. Brass-bit detailing, arch support, anti-skid sole. Free shipping across India. From ₹3,799.`},
+
+  {id:"f6",label:"Penny loafers — title + meta",where:"Admin → Products → Collections → Penny Loafers → scroll to bottom → Search engine listing → Edit",
+code:`TITLE TAG (58 chars):
+Penny Loafers for Men — Premium Leather | Nicarlo Luxe
+
+META DESCRIPTION (155 chars):
+Handcrafted penny loafers in Italian top-grain leather. Cushioned insole, arch support, anti-skid sole. Classic brown & black. Free shipping India. From ₹3,799.`},
+
+  {id:"f7",label:"Homepage — title + meta + H1",where:"Title+meta: Admin → Online Store → Preferences. H1: Admin → Themes → Customize → hero section heading text",
+code:`TITLE TAG (65 chars):
+Premium Leather Loafers & Formal Shoes for Men | Nicarlo Luxe
+
+META DESCRIPTION (158 chars):
+Handcrafted men's loafers and formal shoes in Italian top-grain leather. Penny, horsebit, tassel, Oxford styles. Free shipping across India. From ₹3,699.
+
+H1 — replace the "Nicarlo Luxe" hero heading with:
+Premium Leather Shoes for Men — Handcrafted Loafers & Formals`},
+];
+
+const NEXT_STEPS = [
+  {task:"Fix penny loafers title + meta description",impact:"10x CTR on a page already ranking #1–2",time:"10 min"},
+  {task:"Fix horsebit loafers title + meta + add 400w copy",impact:"Move from pos 42 → page 1 in 4–6 weeks",time:"1 hr"},
+  {task:"Deploy robots.txt + llms.txt",impact:"AI crawlers can now index and cite you",time:"15 min"},
+  {task:"Add Organization + Product JSON-LD schema",impact:"Unlock rich results + star ratings in Google",time:"30 min"},
+  {task:"301-redirect 48 broken product URLs",impact:"Stop bleeding crawl budget, recover signals",time:"1–2 hr"},
+  {task:"Remove noindex from 15 product pages",impact:"15 more pages eligible to rank",time:"20 min"},
+  {task:"Write loafers vs oxford comparison blog post",impact:"First AI-citable content on the site",time:"2–3 hr"},
+];
+
+// ── STORAGE ───────────────────────────────────────────────────────────
+function load(){
+  try{return JSON.parse(localStorage.getItem("nl_history"))||[...SEED_HISTORY];}catch(e){return[...SEED_HISTORY];}
+}
+function loadChecks(){
+  try{return JSON.parse(localStorage.getItem("nl_checks"))||{};}catch(e){return{};}
+}
+function save(){localStorage.setItem("nl_history",JSON.stringify(history));}
+function saveChecks(){localStorage.setItem("nl_checks",JSON.stringify(checks));}
+
+let history = load();
+let checks = loadChecks();
+
+// ── TABS ──────────────────────────────────────────────────────────────
+function switchTab(i){
+  document.querySelectorAll(".tab-btn").forEach((b,j)=>b.classList.toggle("active",j===i));
+  document.querySelectorAll(".panel").forEach((p,j)=>p.classList.toggle("active",j===i));
+}
+
+// ── MODAL ─────────────────────────────────────────────────────────────
+function openModal(){
+  document.getElementById("m-date").value=new Date().toISOString().slice(0,10);
+  ["m-google","m-ai","m-clicks","m-impr","m-idx"].forEach(id=>document.getElementById(id).value="");
+  document.getElementById("modal").classList.add("open");
+}
+function closeModal(){document.getElementById("modal").classList.remove("open");}
+document.getElementById("modal").addEventListener("click",function(e){if(e.target===this)closeModal();});
+
+function saveEntry(){
+  const g=parseInt(document.getElementById("m-google").value);
+  const a=parseInt(document.getElementById("m-ai").value);
+  if(isNaN(g)||isNaN(a)){alert("Google health and AI-search scores are required.");return;}
+  const entry={
+    date:document.getElementById("m-date").value,
+    g,a,
+    clicks:parseInt(document.getElementById("m-clicks").value)||0,
+    impr:parseInt(document.getElementById("m-impr").value)||0,
+    idx:parseInt(document.getElementById("m-idx").value)||0,
+  };
+  const i=history.findIndex(h=>h.date===entry.date);
+  if(i>=0)history[i]=entry;
+  else history=[...history,entry].sort((a,b)=>a.date.localeCompare(b.date));
+  save();
+  closeModal();
+  render();
+}
+
+// ── COPY ──────────────────────────────────────────────────────────────
+function copyCode(btn, fixId){
+  const fix=FIXES.find(f=>f.id===fixId);
+  if(!fix)return;
+  navigator.clipboard.writeText(fix.code).then(()=>{
+    btn.textContent="copied!";btn.classList.add("copied");
+    setTimeout(()=>{btn.textContent="copy code";btn.classList.remove("copied");},2200);
+  });
+}
+
+// ── CHECKS ────────────────────────────────────────────────────────────
+function toggleCheck(id){
+  checks[id]=!checks[id];
+  saveChecks();
+  renderFixer();
+  renderReport();
+}
+
+// ── CHART ─────────────────────────────────────────────────────────────
+function drawChart(){
+  const canvas=document.getElementById("trendChart");
+  if(!canvas)return;
+  const W=canvas.offsetWidth;
+  const H=170;
+  canvas.width=W;canvas.height=H;
+  const ctx=canvas.getContext("2d");
+  const PAD={t:16,r:14,b:26,l:34};
+  const iW=W-PAD.l-PAD.r, iH=H-PAD.t-PAD.b;
+  ctx.clearRect(0,0,W,H);
+  const n=history.length;
+  const xS=i=>PAD.l+(n===1?iW/2:(i/(n-1))*iW);
+  const yS=v=>PAD.t+iH-(v/100)*iH;
+
+  // grid
+  [0,25,50,75,100].forEach(t=>{
+    ctx.strokeStyle="#252525";ctx.lineWidth=1;
+    ctx.beginPath();ctx.moveTo(PAD.l,yS(t));ctx.lineTo(PAD.l+iW,yS(t));ctx.stroke();
+    ctx.fillStyle="#555";ctx.font="9px monospace";ctx.textAlign="right";
+    ctx.fillText(t,PAD.l-4,yS(t)+3);
+  });
+
+  // x labels
+  const xIdxs=n<=6?history.map((_,i)=>i):[0,Math.floor((n-1)/2),n-1];
+  ctx.fillStyle="#555";ctx.font="9px monospace";ctx.textAlign="center";
+  xIdxs.forEach(i=>ctx.fillText(history[i].date.slice(5),xS(i),H-4));
+
+  // lines
+  if(n>1){
+    [["g","#D4A85A"],["a","#9B6DFF"]].forEach(([key,col])=>{
+      ctx.beginPath();ctx.strokeStyle=col;ctx.lineWidth=2;ctx.lineJoin="round";
+      history.forEach((d,i)=>{i===0?ctx.moveTo(xS(i),yS(d[key])):ctx.lineTo(xS(i),yS(d[key]));});
+      ctx.stroke();
+    });
+  }
+
+  // dots
+  [["g","#D4A85A"],["a","#9B6DFF"]].forEach(([key,col])=>{
+    ctx.fillStyle=col;
+    history.forEach((d,i)=>{ctx.beginPath();ctx.arc(xS(i),yS(d[key]),3.5,0,Math.PI*2);ctx.fill();});
+  });
+
+  document.getElementById("dp-count").textContent=`${n} data point${n!==1?"s":""} recorded`;
+}
+
+// ── RENDER FUNCTIONS ──────────────────────────────────────────────────
+function renderHeader(){
+  const d=history[history.length-1];
+  const prev=history.length>1?history[history.length-2]:null;
+  document.getElementById("h-google").innerHTML=d.g+'<span class="hscore-denom">/100</span>';
+  document.getElementById("h-ai").innerHTML=d.a+'<span class="hscore-denom">/100</span>';
+  document.getElementById("h-date").textContent="last audit "+d.date;
+  document.getElementById("s-google").innerHTML=d.g+'<span style="font-size:14px;color:var(--faint)">/100</span>';
+  document.getElementById("s-ai").innerHTML=d.a+'<span style="font-size:14px;color:var(--faint)">/100</span>';
+  document.getElementById("s-clicks").textContent=d.clicks.toLocaleString();
+  document.getElementById("s-indexed").innerHTML=d.idx+'<span style="font-size:14px;color:var(--faint)">/125</span>';
+  document.getElementById("ix-count").textContent=d.idx;
+  const gd=prev?d.g-prev.g:null;
+  const ad=prev?d.a-prev.a:null;
+  document.getElementById("s-gdelta").innerHTML=gd!==null?`<span style="color:${gd>0?"var(--green)":gd<0?"var(--red)":"var(--muted)"}">${gd>0?"+":""}${gd} from previous</span>`:"";
+  document.getElementById("s-adelta").innerHTML=ad!==null?`<span style="color:${ad>0?"var(--green)":ad<0?"var(--red)":"var(--muted)"}">${ad>0?"+":""}${ad} from previous</span>`:"";
+}
+
+function renderGaps(){
+  const map={
+    informational:'<span class="badge b-blue">Info</span>',
+    commercial:'<span class="badge b-purple">Commercial</span>',
+    transactional:'<span class="badge b-green">Transactional</span>',
+  };
+  const cov={
+    none:'<span class="badge b-red">No answer</span>',
+    thin:'<span class="badge b-amber">Thin</span>',
+    ok:'<span class="badge b-green">Covered</span>',
+  };
+  document.getElementById("gaps-tbody").innerHTML=AI_GAPS.map((g,i)=>
+    `<tr style="background:${i%2?"rgba(255,255,255,.02)":"transparent"}">
+      <td style="color:var(--txt);max-width:220px;">${g.q}</td>
+      <td>${map[g.intent]||""}</td>
+      <td class="mono txt-muted">${g.vol}</td>
+      <td>${cov[g.cov]||""}</td>
+      <td class="txt-muted" style="font-size:10px;">${g.action}</td>
+    </tr>`
+  ).join("");
+}
+
+function renderFixer(){
+  document.getElementById("fixer-list").innerHTML=FIXES.map(f=>{
+    const done=!!checks[f.id];
+    const preview=f.code.length>380?f.code.slice(0,380)+"\n… (copy button has full code)":f.code;
+    const escaped=preview.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+    return `<div class="fix-card${done?" done-card":""}">
+      <div class="fix-head">
+        <span class="fix-title">${f.label}</span>
+        <div class="fix-actions">
+          <span class="badge b-red">high priority</span>
+          <button class="btn-copy" onclick="copyCode(this,'${f.id}')">copy code</button>
+          <label class="check-label">
+            <input type="checkbox" ${done?"checked":""} onchange="toggleCheck('${f.id}')"> done
+          </label>
+        </div>
+      </div>
+      <div class="where-box">${f.where}</div>
+      <div class="code-block">${escaped}</div>
+      ${done?'<div style="margin-top:8px;font-size:10px;color:var(--green);font-family:monospace;">&#10003; Marked done — log updated scores in Auditor tab to track progress</div>':""}
+    </div>`;
+  }).join("");
+}
+
+function renderReport(){
+  const done=Object.values(checks).filter(Boolean).length;
+  const total=FIXES.length;
+  const pct=Math.round((done/total)*100);
+  document.getElementById("prog-pct").textContent=pct+"%";
+  document.getElementById("prog-label").textContent=`${done} of ${total} fixes deployed`;
+  document.getElementById("prog-fill").style.width=pct+"%";
+
+  document.getElementById("audit-log").innerHTML=[...history].reverse().map(d=>
+    `<div class="log-row">
+      <span class="log-date">${d.date}</span>
+      <div class="log-data">
+        <span class="log-stat">Google: <b style="color:var(--amber);font-family:monospace;">${d.g}</b></span>
+        <span class="log-stat">AI: <b style="color:var(--purple);font-family:monospace;">${d.a}</b></span>
+        <span class="log-stat txt-muted">Clicks: <span class="mono">${d.clicks.toLocaleString()}</span></span>
+        <span class="log-stat txt-muted">Impr: <span class="mono">${d.impr.toLocaleString()}</span></span>
+        <span class="log-stat txt-muted">Indexed: <span class="mono">${d.idx}</span></span>
+      </div>
+    </div>`
+  ).join("");
+
+  document.getElementById("next-steps").innerHTML=NEXT_STEPS.map((s,i)=>{
+    const done=!!checks["f"+(i+1)];
+    return `<div class="step-row">
+      <div class="step-num" style="background:${done?"var(--green-dim)":"var(--amber-dim)"};color:${done?"var(--green)":"var(--amber)"};">${i+1}</div>
+      <div>
+        <div class="step-task">${s.task}</div>
+        <div class="step-meta">${s.impact} &middot; <span class="step-time">${s.time}</span></div>
+      </div>
+    </div>`;
+  }).join("");
+}
+
+function render(){
+  renderHeader();
+  drawChart();
+  renderGaps();
+  renderFixer();
+  renderReport();
+}
+
+render();
+window.addEventListener("resize",()=>requestAnimationFrame(drawChart));
+</script>
+</body>
+</html>
